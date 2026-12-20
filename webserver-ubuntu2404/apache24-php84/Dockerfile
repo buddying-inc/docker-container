@@ -14,8 +14,16 @@ RUN apt-get update && apt-get upgrade -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Add PHP PPA repository
-RUN add-apt-repository ppa:ondrej/php -y \
+# Add PHP repository (packages.sury.org)
+# ppa:ondrej/php is frozen and no longer receives updates
+RUN apt-get update \
+    && apt-get install -y ca-certificates curl \
+    && curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb \
+    && dpkg -i /tmp/debsuryorg-archive-keyring.deb \
+    && rm -f /tmp/debsuryorg-archive-keyring.deb \
+    && . /etc/os-release \
+    && printf 'Types: deb\nURIs: https://packages.sury.org/php/\nSuites: %s\nComponents: main\nSigned-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg\n' "$VERSION_CODENAME" \
+        > /etc/apt/sources.list.d/php.sources \
     && apt-get update
 
 # Install Apache 2.4 and PHP 8.4
